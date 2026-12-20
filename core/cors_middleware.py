@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.http import HttpResponse
+
 
 class SimpleCorsMiddleware:
     def __init__(self, get_response):
@@ -10,9 +12,13 @@ class SimpleCorsMiddleware:
         else:
             response = self.get_response(request)
 
-        origin = request.headers.get('Origin', '*')
-        response["Access-Control-Allow-Origin"] = origin
-        response["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS, PUT, DELETE"
-        response["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With, Accept, Origin"
-        response["Access-Control-Allow-Credentials"] = "true"
+        origin = request.headers.get("Origin")
+        allowed = getattr(settings, "CORS_ALLOWED_ORIGINS", [])
+
+        if origin and (not allowed or origin in allowed):
+            response["Access-Control-Allow-Origin"] = origin
+            response["Vary"] = "Origin"
+            response["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS, PUT, DELETE"
+            response["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With, Accept, Origin"
+            response["Access-Control-Allow-Credentials"] = "true"
         return response

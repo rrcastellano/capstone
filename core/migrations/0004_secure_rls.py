@@ -7,25 +7,36 @@ def apply_rls(apps, schema_editor):
         return
 
     sql = """
-    DO $$ 
-    DECLARE 
+    DO $$
+    DECLARE
         tables text[] := ARRAY[
-            'auth_group', 'auth_group_permissions', 'auth_permission', 
+            'auth_group', 'auth_group_permissions', 'auth_permission',
             'auth_user', 'auth_user_groups', 'auth_user_user_permissions',
             'contact_logs', 'core_contactlog', 'core_recharge', 'core_settings',
-            'django_admin_log', 'django_content_type', 'django_migrations', 
+            'django_admin_log', 'django_content_type', 'django_migrations',
             'django_session', 'recharges', 'settings', 'users'
         ];
         t text;
+        has_supabase_roles boolean;
     BEGIN
+        -- Só aplica políticas RLS do Supabase quando a role service_role existir
+        SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') INTO has_supabase_roles;
+        IF NOT has_supabase_roles THEN
+            RETURN;
+        END IF;
+
         FOREACH t IN ARRAY tables LOOP
+            IF to_regclass(format('public.%I', t)) IS NULL THEN
+                CONTINUE;
+            END IF;
+
             -- 1. Enable RLS (idempotent)
             EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
-            
+
             -- 2. Create Policy for postgres/service_role (if not exists)
             BEGIN
                 EXECUTE format('CREATE POLICY "allow_all_app_%I" ON public.%I FOR ALL TO postgres, service_role USING (true) WITH CHECK (true)', t, t);
-            EXCEPTION WHEN duplicate_object THEN 
+            EXCEPTION WHEN duplicate_object THEN
                 NULL; -- Policy already exists, ignore
             END;
         END LOOP;
@@ -50,6 +61,9 @@ def reverse_rls(apps, schema_editor):
         t text;
     BEGIN
         FOREACH t IN ARRAY tables LOOP
+            IF to_regclass(format('public.%I', t)) IS NULL THEN
+                CONTINUE;
+            END IF;
             -- Drop Policy
             EXECUTE format('DROP POLICY IF EXISTS "allow_all_app_%I" ON public.%I', t, t);
             -- Disable RLS

@@ -25,8 +25,32 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-w85m4p0k#12pl^jpj3c0h
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
-CSRF_TRUSTED_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000', 'https://*.render.com']
+_allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', '')
+if _allowed_hosts_env:
+    ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(',') if h.strip()]
+else:
+    ALLOWED_HOSTS = ['.evchargelog.com', '.onrender.com', 'localhost', '127.0.0.1']
+
+_csrf_origins_env = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+if _csrf_origins_env:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins_env.split(',') if o.strip()]
+else:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://evchargelog.com',
+        'https://www.evchargelog.com',
+        'https://*.evchargelog.com',
+        'https://*.onrender.com',
+        'https://*.render.com',
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+    ]
+
+_cors_origins_env = os.environ.get('CORS_ALLOWED_ORIGINS', '')
+CORS_ALLOWED_ORIGINS = [o.strip() for o in _cors_origins_env.split(',') if o.strip()]
+
+# Reconhece HTTPS atrás de proxy reverso (Cloudflare Tunnel / Render)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
 
 
 # Application definition

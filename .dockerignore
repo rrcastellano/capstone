@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ENV/
+.env
+*.env
+.git/
+db.sqlite3
+staticfiles/
+*.docx
+render_*.json
+render_*.txt
+deploys.json
+create_capstone_docx.py
+.DS_Store
