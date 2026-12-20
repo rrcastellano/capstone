@@ -48,6 +48,9 @@ else:
 _cors_origins_env = os.environ.get('CORS_ALLOWED_ORIGINS', '')
 CORS_ALLOWED_ORIGINS = [o.strip() for o in _cors_origins_env.split(',') if o.strip()]
 
+# Chave pública do app mobile/AAOS para /auth/v1/* e /rest/v1/* (header apikey)
+COMPAT_ANON_KEY = os.environ.get('COMPAT_ANON_KEY', '')
+
 # Reconhece HTTPS atrás de proxy reverso (Cloudflare Tunnel / Render)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
