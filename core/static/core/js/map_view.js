@@ -47,11 +47,18 @@
     // Adiciona zoom control no canto inferior direito
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Tile Layer CartoDB Dark Matter
-    L.tileLayer('https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', {
+    // Tile Layer Esri World Dark Gray (tema escuro nativo, sem necessidade de API key)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 16,
       maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank">CARTO</a>'
+      attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Camada de rótulos (cidades, rodovias e bairros) sobre o fundo escuro
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 16,
+      maxZoom: 19,
+      pane: 'overlayPane'
     }).addTo(map);
 
     markersLayer = L.featureGroup().addTo(map);
