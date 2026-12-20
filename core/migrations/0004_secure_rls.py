@@ -42,7 +42,7 @@ def apply_rls(apps, schema_editor):
         END LOOP;
     END $$;
     """
-    schema_editor.execute(sql)
+    schema_editor.execute(sql, params=None)
 
 def reverse_rls(apps, schema_editor):
     if schema_editor.connection.vendor != 'postgresql':
@@ -71,7 +71,7 @@ def reverse_rls(apps, schema_editor):
         END LOOP;
     END $$;
     """
-    schema_editor.execute(reverse_sql)
+    schema_editor.execute(reverse_sql, params=None)
 
 class Migration(migrations.Migration):
 
